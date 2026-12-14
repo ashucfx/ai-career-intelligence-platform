@@ -1,9 +1,6 @@
 """Streamlit smoke test for navigation and initial page rendering."""
-import sys
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 
 def test_dashboard_loads_without_credentials_or_sample_data():

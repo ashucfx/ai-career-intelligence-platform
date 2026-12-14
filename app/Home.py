@@ -3,9 +3,17 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import sys
 from datetime import datetime
+from pathlib import Path
 
 import streamlit as st
+
+# Make the source tree importable when running `streamlit run app/Home.py`
+# without first installing the project in editable mode.
+SRC_PATH = str(Path(__file__).resolve().parents[1] / "src")
+if SRC_PATH not in sys.path:
+    sys.path.insert(0, SRC_PATH)
 
 from career_intelligence.config import get_settings
 from career_intelligence.schemas import ApplicationResult, ApplicationResult as _ApplicationResult
@@ -14,26 +22,15 @@ from career_intelligence.services.compatibility import analyze_compatibility
 from career_intelligence.services.job_source import JobSourceError, analyze_job, fetch_job_text
 from career_intelligence.services.outputs import render_reports
 from career_intelligence.services.resume_parser import ResumeParseError, build_candidate_profile, extract_text
+from career_intelligence.ui import apply_theme, brand_sidebar, page_header as shared_page_header
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 st.set_page_config(page_title="Career Intelligence", page_icon="✦", layout="wide", initial_sidebar_state="expanded")
 
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-:root { --ink:#17263c; --muted:#66758a; --line:#e6ebf1; --blue:#315efb; --pale:#f5f8fc; }
-html, body, [class*="css"] { font-family:'DM Sans',sans-serif; color:var(--ink); }
-h1,h2,h3 { font-family:'Manrope',sans-serif; letter-spacing:-.025em; }
-.hero { padding:1.65rem 1.8rem; border:1px solid var(--line); border-radius:18px; background:linear-gradient(120deg,#f7f9ff,#f3f8fb); margin-bottom:1.2rem; }
-.hero p,.subtle { color:var(--muted); }
-.eyebrow { color:var(--blue); text-transform:uppercase; letter-spacing:.12em; font-size:.72rem; font-weight:700; }
-.panel { border:1px solid var(--line); border-radius:14px; padding:1.1rem 1.2rem; background:white; }
-section[data-testid="stSidebar"] { border-right:1px solid var(--line); }
-div[data-testid="stMetric"] { background:white; border:1px solid var(--line); padding:14px 16px; border-radius:12px; }
-</style>
-""", unsafe_allow_html=True)
+apply_theme()
+brand_sidebar()
 
 PAGES = ["Dashboard", "Resume Analysis", "Job Description Analysis", "Job Compatibility", "Resume Optimization", "Interview Preparation", "Generated Reports"]
 
@@ -48,7 +45,7 @@ def current_result() -> ApplicationResult | None:
 
 
 def page_header(title: str, subtitle: str) -> None:
-    st.markdown(f'<div class="hero"><div class="eyebrow">Career Intelligence Platform</div><h1>{title}</h1><p>{subtitle}</p></div>', unsafe_allow_html=True)
+    shared_page_header("Dashboard", title, subtitle)
 
 
 def sidebar() -> None:
@@ -83,7 +80,7 @@ def dashboard() -> None:
             st.markdown(f"**{item['role']}** · {item['time']} · Evidence coverage {item['score']:.0f}%")
     else:
         st.info("Start by adding your resume and a job description. Your analysis will be available across the pages in this session.")
-        st.markdown("### Your workspace")
+        st.markdown('<div class="section-label">Your workspace</div>', unsafe_allow_html=True)
         cards = [("01", "Resume analysis", "Extract your experience, skills, education and projects."),
                  ("02", "Job requirements", "Paste a description or provide a public job posting URL."),
                  ("03", "Compatibility", "Review evidence matches and gaps with transparent scoring."),
@@ -351,5 +348,4 @@ def generated_reports() -> None:
     st.download_button("Download all reports", summary, "career_analysis_reports.md", "text/markdown", type="primary")
 
 
-st.title("AI Career Intelligence")
 dashboard()

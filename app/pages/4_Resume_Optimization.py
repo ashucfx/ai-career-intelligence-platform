@@ -6,9 +6,12 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from career_intelligence.config import get_settings
 from career_intelligence.services.application import run_application
+from career_intelligence.ui import apply_theme, brand_sidebar, page_header
 
 st.set_page_config(page_title="Resume Optimization", page_icon="✦", layout="wide")
-st.title("Resume Optimization")
+apply_theme()
+brand_sidebar()
+page_header("Tailored materials", "Resume Optimization", "Generate a focused draft, inspect the factuality flags, and approve it before downloading.")
 if not st.session_state.get("candidate") or not st.session_state.get("job"):
     st.info("Start an analysis from Home to generate and review resume suggestions.")
 else:

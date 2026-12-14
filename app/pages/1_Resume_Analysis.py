@@ -4,8 +4,12 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from career_intelligence.ui import apply_theme, brand_sidebar, page_header
+
 st.set_page_config(page_title="Resume Analysis", page_icon="✦", layout="wide")
-st.title("Resume Analysis")
+apply_theme()
+brand_sidebar()
+page_header("Your profile", "Resume Analysis", "Review the experience and skills extracted from your resume before using them in recommendations.")
 profile = st.session_state.get("candidate")
 if not profile:
     st.info("Start an analysis from Home to view extracted resume information.")

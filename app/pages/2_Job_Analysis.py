@@ -6,9 +6,12 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from career_intelligence.services.compatibility import analyze_compatibility
 from career_intelligence.services.job_source import analyze_job
+from career_intelligence.ui import apply_theme, brand_sidebar, page_header
 
 st.set_page_config(page_title="Job Analysis", page_icon="✦", layout="wide")
-st.title("Job Description Analysis")
+apply_theme()
+brand_sidebar()
+page_header("Role brief", "Job Description Analysis", "Turn the job post into a clear list of role requirements, preferred qualifications, and responsibilities.")
 job = st.session_state.get("job")
 if not job:
     st.info("Start an analysis from Home to view extracted job requirements.")

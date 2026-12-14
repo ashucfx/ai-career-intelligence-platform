@@ -5,9 +5,12 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from career_intelligence.services.compatibility import analyze_compatibility
+from career_intelligence.ui import apply_theme, brand_sidebar, page_header
 
 st.set_page_config(page_title="Job Matching", page_icon="✦", layout="wide")
-st.title("Job Compatibility")
+apply_theme()
+brand_sidebar()
+page_header("Evidence match", "Job Compatibility", "See where your resume supports the role requirements and where you may want to add evidence.")
 candidate, job = st.session_state.get("candidate"), st.session_state.get("job")
 if not candidate or not job:
     st.info("Start an analysis from Home to view explainable compatibility results.")
